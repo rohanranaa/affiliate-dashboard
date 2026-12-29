@@ -4,8 +4,10 @@ Rohan Rana's affiliate earnings dashboard — Amazon Associates Japan, Klook Kre
 Airalo (via Impact), Booking.com (via CJ) and Wise Influencer, all in one place.
 
 Built with **React 18** (components + hooks). The whole app ships as a single
-`index.html` (React, ReactDOM and Babel via CDN), so it deploys to GitHub Pages
-with no build step. The component source is mirrored in `src/App.jsx`.
+self-contained `index.html`: React 18.3.1 + ReactDOM production builds are
+inlined and the JSX is precompiled, so there are **no external CDN
+dependencies** and it deploys to GitHub Pages with no build step. The
+component source is mirrored in `src/App.jsx`.
 
 ## Features
 
