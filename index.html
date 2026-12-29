@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Affiliate Dashboard — Rohan Rana</title>
+<meta name="description" content="Rohan Rana's affiliate earnings dashboard: Amazon, Klook, Airalo, Booking.com and Wise in one place." />
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  :root{--cream:#f6f3ee;--card:#ffffff;--ink:#171512;--muted:#8a857c;--orange:#f96d00;--orange-soft:#ffe9d9;--green:#1d9d63;--green-soft:#e2f5ea;--line:#eee7dc;--radius:22px}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;background:var(--cream);color:var(--ink)}
+  button{font-family:inherit;cursor:pointer;border:none;background:none}
+  input,select,textarea{font-family:inherit;font-size:15px}
+  .layout{display:flex;min-height:100vh}
+  .sidebar{width:270px;flex:0 0 270px;background:#fffdf9;border-right:1px solid var(--line);padding:34px 26px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+  .brand{font-size:26px;font-weight:800;letter-spacing:-.5px}
+  .brand-sub{color:var(--muted);font-size:14px;margin:2px 0 26px}
+  .nav-label{font-size:12px;letter-spacing:2px;color:var(--muted);margin:20px 4px 8px;font-weight:700}
+  .nav-item{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:12px 10px;border-radius:14px;font-size:16px;font-weight:600;color:#3c3833}
+  .nav-item:hover{background:var(--cream)}
+  .nav-item.active{color:var(--ink)} .nav-item.active .nav-ico{color:var(--orange)}
+  .nav-ico{width:22px;text-align:center;font-size:18px;color:#6f6a61}
+  .badge{margin-left:auto;background:var(--orange);color:#fff;font-size:12px;font-weight:700;min-width:22px;height:22px;border-radius:11px;display:flex;align-items:center;justify-content:center;padding:0 6px}
+  .sidebar-foot{margin-top:auto;color:var(--muted);font-size:13px;line-height:1.5}
+  .main{flex:1;padding:38px 42px 110px;max-width:1080px;margin:0 auto;width:100%}
+  .greeting{font-size:36px;font-weight:800;letter-spacing:-.8px}
+  .greeting-sub{color:#6f6a61;font-size:16px;margin:8px 0 28px} .greeting-sub b{color:var(--green)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .card{background:var(--card);border-radius:var(--radius);padding:26px;box-shadow:0 2px 14px rgba(60,45,20,.05)}
+  .card.wide{grid-column:1/-1}
+  .card-label{font-size:12px;letter-spacing:2px;color:var(--muted);font-weight:700;text-transform:uppercase}
+  .balance{font-size:52px;font-weight:800;letter-spacing:-1.5px;margin:10px 0 4px} .balance .cents{color:#b9b2a6}
+  .balance-card{position:relative;overflow:hidden;background:linear-gradient(120deg,#ffffff 55%,#ffe4cf)}
+  .balance-arrow{position:absolute;top:22px;right:22px;width:46px;height:46px;border-radius:14px;background:var(--orange);color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 18px rgba(249,109,0,.35)}
+  .balance-meta{display:flex;justify-content:space-between;color:#6f6a61;font-size:14px;margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+  .up{color:var(--green);font-weight:700}
+  .pill{display:inline-block;background:var(--green-soft);color:var(--green);font-weight:700;font-size:13px;border-radius:999px;padding:4px 12px;margin-left:12px;vertical-align:middle}
+  .cash-amount{font-size:40px;font-weight:800;letter-spacing:-1px;margin:10px 0 4px} .cash-amount .cents{color:#b9b2a6}
+  .legend{display:flex;gap:26px;color:#6f6a61;font-size:12px;letter-spacing:1.5px;font-weight:700;margin:18px 0 12px}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}
+  .dots{display:flex;align-items:flex-end;height:150px}
+  .dot-col{flex:1;display:flex;flex-direction:column-reverse;align-items:center;gap:5px;height:100%}
+  .dot{width:11px;height:11px;border-radius:3.5px;background:#ece5d9;flex:0 0 auto}
+  .dot.paid{background:#a8a29a} .dot.pending{background:var(--orange)}
+  .months{display:flex;margin-top:10px} .months span{flex:1;text-align:center;color:var(--muted);font-size:12px;letter-spacing:1px;font-weight:600}
+  .empty-note{color:var(--muted);font-size:14px;margin-top:14px}
+  .row{display:flex;align-items:center;gap:16px;padding:16px 0;border-bottom:1px solid var(--line)} .row:last-child{border-bottom:none}
+  .avatar{width:48px;height:48px;border-radius:15px;background:var(--ink);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:17px;flex:0 0 auto}
+  .avatar.orange{background:var(--orange)} .avatar.green{background:var(--green)} .avatar.blue{background:#2563eb} .avatar.purple{background:#7c3aed}
+  .row-main{flex:1;min-width:0} .row-title{font-weight:700;font-size:16px} .row-sub{color:var(--muted);font-size:13.5px;margin-top:2px}
+  .row-amount{font-weight:800;font-size:16px;text-align:right} .row-amount small{display:block;color:var(--muted);font-weight:600;font-size:12.5px}
+  .status{font-size:12px;font-weight:700;border-radius:999px;padding:4px 11px;white-space:nowrap}
+  .status.pending{background:#fff3e0;color:#c25e00} .status.active{background:var(--green-soft);color:var(--green)} .status.action{background:#fde8e8;color:#c0392b}
+  .section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .add-btn{background:var(--orange);color:#fff;font-weight:700;border-radius:14px;padding:12px 20px;font-size:15px;box-shadow:0 8px 18px rgba(249,109,0,.3)}
+  .ghost-btn{background:var(--cream);font-weight:700;border-radius:12px;padding:9px 15px;font-size:14px}
+  .danger-btn{color:#c0392b;font-weight:700;font-size:14px;padding:9px 6px}
+  select.status-select{border:1px solid var(--line);border-radius:10px;padding:7px 9px;background:#fff;font-weight:600;font-size:13.5px}
+  .overlay{position:fixed;inset:0;background:rgba(30,24,16,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+  .sheet{background:#fff;border-radius:26px 26px 0 0;padding:28px;width:100%;max-width:520px;max-height:92vh;overflow:auto}
+  .sheet h2{font-size:22px;margin-bottom:18px}
+  .field{margin-bottom:14px} .field label{display:block;font-size:13px;font-weight:700;color:#6f6a61;margin-bottom:6px}
+  .field input,.field select,.field textarea{width:100%;border:1.5px solid var(--line);border-radius:13px;padding:12px 14px;background:#fffdf9;outline:none}
+  .field input:focus,.field select:focus{border-color:var(--orange)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .sheet-actions{display:flex;gap:12px;margin-top:20px} .sheet-actions .add-btn{flex:1} .sheet-actions .ghost-btn{flex:0 0 110px}
+  .bottom-nav{display:none} .fab{display:none}
+  @media (max-width:820px){
+    .sidebar{display:none} .main{padding:26px 18px 120px} .greeting{font-size:29px}
+    .grid{grid-template-columns:1fr} .balance{font-size:42px}
+    .row{flex-wrap:wrap}
+    .bottom-nav{display:flex;position:fixed;left:14px;right:14px;bottom:14px;background:#fff;border-radius:24px;box-shadow:0 10px 34px rgba(60,45,20,.16);padding:10px 6px;z-index:40}
+    .bottom-nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:#8a857c;padding:6px 0}
+    .bottom-nav button.active{color:var(--ink)} .bottom-nav .nav-ico{font-size:20px}
+    .bottom-nav button.active .nav-ico{color:var(--orange)}
+    .fab{display:flex;position:fixed;right:20px;bottom:104px;width:58px;height:58px;border-radius:19px;background:var(--orange);color:#fff;font-size:30px;align-items:center;justify-content:center;box-shadow:0 12px 26px rgba(249,109,0,.4);z-index:41}
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useMemo } = React;
+
+/* ---------- Seed data: Rana's real programs, 29 Dec 2026. No earnings yet. ---------- */
+const SEED_PROGRAMS = [
+  { id:"amazon",  name:"Amazon Associates Japan", short:"a", color:"orange",
+    status:"Action needed", detail:"Store ID rohanranaa-22 · JPY",
+    nextStep:"Add tax information before the first payment." },
+  { id:"klook",   name:"Klook Kreator", short:"K", color:"green",
+    status:"Pending review", detail:"Code ROHANRANAA · USD",
+    nextStep:"Review takes about a week from 29 Dec 2026." },
+  { id:"airalo",  name:"Airalo (via Impact)", short:"A", color:"blue",
+    status:"Pending approval", detail:"Instagram connected · USD",
+    nextStep:"Waiting for Airalo / Impact approval." },
+  { id:"booking", name:"Booking.com (via CJ)", short:"B", color:"purple",
+    status:"Pending review", detail:"Website property added",
+    nextStep:"Waiting for Booking.com APAC review." },
+  { id:"wise",    name:"Wise Influencer", short:"W", color:"green",
+    status:"Pending approval", detail:"Instagram @rohanranaa",
+    nextStep:"Waiting for Wise approval." },
+];
+const STATUSES = ["Pending review","Pending approval","Action needed","Active","Paused"];
+const CURRENCIES = [ {code:"JPY",symbol:"¥"}, {code:"USD",symbol:"$"}, {code:"INR",symbol:"₹"} ];
+const symbolFor = code => (CURRENCIES.find(c => c.code === code) || {}).symbol || code + " ";
+const fmt = (amount, code) => symbolFor(code) + Number(amount || 0).toLocaleString("en-US",{maximumFractionDigits:2});
+const statusClass = s => s === "Active" || s === "Paid" ? "active" : s === "Action needed" ? "action" : "pending";
+
+function useLocalStorage(key, initial){
+  const [value, setValue] = useState(() => {
+    try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : initial; }
+    catch(e){ return initial; }
+  });
+  useEffect(() => { try { localStorage.setItem(key, JSON.stringify(value)); } catch(e){} }, [key, value]);
+  return [value, setValue];
+}
+
+function greeting(){
+  const h = new Date().getHours();
+  if (h < 12) return "Good morning";
+  if (h < 17) return "Good afternoon";
+  return "Good evening";
+}
+
+/* ---------- Components ---------- */
+function Sidebar({ view, setView, pendingCount }){
+  const item = (id, icon, label, badge) => (
+    <button key={id} className={"nav-item" + (view === id ? " active" : "")} onClick={() => setView(id)}>
+      <span className="nav-ico">{icon}</span>{label}
+      {badge ? <span className="badge">{badge}</span> : null}
+    </button>
+  );
+  return (
+    <aside className="sidebar">
+      <div className="brand">Affiliate Dashboard</div>
+      <div className="brand-sub">Rohan Rana · Tokyo</div>
+      <div className="nav-label">MAIN</div>
+      {item("dashboard","⌂","Dashboard")}
+      {item("programs","▦","Programs")}
+      {item("payments","⇄","Payments", pendingCount || null)}
+      <div className="nav-label">INSIGHTS</div>
+      {item("reports","▥","Reports")}
+      <div className="nav-label">SYSTEM</div>
+      {item("settings","⚙","Settings")}
+      <div className="sidebar-foot">CJ + Impact are checked daily by Muse; new amounts are added here when they arrive.</div>
+    </aside>
+  );
+}
+
+function BottomNav({ view, setView }){
+  const item = (id, icon, label) => (
+    <button key={id} className={view === id ? "active" : ""} onClick={() => setView(id)}>
+      <span className="nav-ico">{icon}</span>{label}
+    </button>
+  );
+  return (
+    <nav className="bottom-nav">
+      {item("dashboard","⌂","Home")}
+      {item("programs","▦","Programs")}
+      {item("payments","⇄","Payments")}
+      {item("reports","▥","Reports")}
+      {item("settings","⚙","Settings")}
+    </nav>
+  );
+}
+
+function BalanceCard({ payments, programs }){
+  const paid = payments.filter(p => p.status === "Paid");
+  const pending = payments.filter(p => p.status === "Pending");
+  const totalJPY = paid.filter(p => p.currency === "JPY").reduce((s,p) => s + Number(p.amount), 0);
+  const others = CURRENCIES.filter(c => c.code !== "JPY").map(c => ({
+    ...c, total: paid.filter(p => p.currency === c.code).reduce((s,p) => s + Number(p.amount), 0)
+  })).filter(c => c.total > 0);
+  const whole = Math.floor(totalJPY).toLocaleString("en-US");
+  const cents = String(Math.round((totalJPY % 1) * 100)).padStart(2,"0");
+  return (
+    <div className="card balance-card">
+      <div className="balance-arrow">↗</div>
+      <div className="card-label">Total Balance</div>
+      <div className="balance">¥{whole}<span className="cents">.{cents}</span></div>
+      {others.length > 0 && <div className="row-sub">Plus {others.map(c => fmt(c.total, c.code)).join(" · ")} paid</div>}
+      <div className="balance-meta">
+        <span>Across {programs.length} programs</span>
+        <span className="up">{pending.length} pending</span>
+      </div>
+    </div>
+  );
+}
+
+function CashFlowCard({ payments }){
+  const months = useMemo(() => {
+    const now = new Date(); const list = [];
+    for (let i = 5; i >= 0; i--){
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const inMonth = payments.filter(p => {
+        const pd = new Date(p.date + "T00:00:00");
+        return pd.getFullYear() === d.getFullYear() && pd.getMonth() === d.getMonth();
+      });
+      list.push({
+        label: d.toLocaleString("en-US",{month:"short"}).toUpperCase(),
+        paid: inMonth.filter(p => p.status === "Paid").length,
+        pending: inMonth.filter(p => p.status === "Pending").length,
+      });
+    }
+    return list;
+  }, [payments]);
+  const ROWS = 11, COLS_PER_MONTH = 5;
+  const maxCount = Math.max(1, ...months.map(m => m.paid + m.pending));
+  const jpyTotal = payments.filter(p => p.currency === "JPY").reduce((s,p) => s + Number(p.amount), 0);
+  return (
+    <div className="card wide">
+      <div className="card-label">Cash Flow · Last 6 Months</div>
+      <div className="cash-amount">¥{Math.floor(jpyTotal).toLocaleString("en-US")}
+        <span className="cents">.00</span>
+        <span className="pill">{payments.length} payment{payments.length === 1 ? "" : "s"} logged</span>
+      </div>
+      <div className="legend">
+        <span><i style={{background:"#a8a29a"}}></i>PAID</span>
+        <span><i style={{background:"var(--orange)"}}></i>PENDING</span>
+      </div>
+      <div className="dots">
+        {months.map((m, mi) => {
+          const filledRows = Math.round(((m.paid + m.pending) / maxCount) * ROWS);
+          const pendingRows = m.paid + m.pending ? Math.round((m.pending / (m.paid + m.pending)) * filledRows) : 0;
+          return Array.from({length: COLS_PER_MONTH}).map((_, ci) => (
+            <div className="dot-col" key={mi + "-" + ci}>
+              {Array.from({length: ROWS}).map((__, ri) => {
+                let cls = "dot";
+                if (ri < filledRows - pendingRows) cls += " paid";
+                else if (ri < filledRows) cls += " pending";
+                return <div className={cls} key={ri}></div>;
+              })}
+            </div>
+          ));
+        })}
+      </div>
+      <div className="months">{months.map(m => <span key={m.label}>{m.label}</span>)}</div>
+      {payments.length === 0 && <div className="empty-note">No earnings yet — the chart fills in as commissions arrive from Amazon, Klook, Airalo, Booking.com and Wise.</div>}
+    </div>
+  );
+}
+
+function ProgramRow({ program, payments, onStatus }){
+  const mine = payments.filter(p => p.programId === program.id);
+  const paidTotal = mine.filter(p => p.status === "Paid");
+  return (
+    <div className="row">
+      <div className={"avatar " + program.color}>{program.short}</div>
+      <div className="row-main">
+        <div className="row-title">{program.name}</div>
+        <div className="row-sub">{program.detail}</div>
+        <div className="row-sub">{program.nextStep}</div>
+      </div>
+      {paidTotal.length > 0 && (
+        <div className="row-amount">{paidTotal.map(p => fmt(p.amount, p.currency)).join(" · ")}<small>paid</small></div>
+      )}
+      {onStatus ? (
+        <select className="status-select" value={program.status}
+          onChange={e => onStatus(program.id, e.target.value)} aria-label={"Status for " + program.name}>
+          {STATUSES.map(s => <option key={s} value={s}>{s}</option>)}
+        </select>
+      ) : (
+        <span className={"status " + statusClass(program.status)}>{program.status}</span>
+      )}
+    </div>
+  );
+}
+
+function PaymentRow({ payment, program, onMarkPaid, onDelete }){
+  return (
+    <div className="row">
+      <div className={"avatar " + (program ? program.color : "")}>{program ? program.short : "?"}</div>
+      <div className="row-main">
+        <div className="row-title">{program ? program.name : "Unknown program"}</div>
+        <div className="row-sub">{payment.date}{payment.note ? " · " + payment.note : ""}</div>
+      </div>
+      <span className={"status " + statusClass(payment.status)}>{payment.status}</span>
+      <div className="row-amount">{fmt(payment.amount, payment.currency)}</div>
+      {payment.status === "Pending" && onMarkPaid &&
+        <button className="ghost-btn" onClick={() => onMarkPaid(payment.id)}>Mark paid</button>}
+      {onDelete && <button className="danger-btn" onClick={() => onDelete(payment.id)}>Delete</button>}
+    </div>
+  );
+}
+
+function AddPaymentSheet({ programs, onClose, onAdd }){
+  const [programId, setProgramId] = useState(programs[0] ? programs[0].id : "");
+  const [amount, setAmount] = useState("");
+  const [currency, setCurrency] = useState("JPY");
+  const [status, setStatus] = useState("Pending");
+  const [date, setDate] = useState(new Date().toISOString().slice(0,10));
+  const [note, setNote] = useState("");
+  const submit = () => {
+    const value = parseFloat(amount);
+    if (!programId || !value || value <= 0) { alert("Please choose a program and enter an amount."); return; }
+    onAdd({ id: "pay-" + Date.now(), programId, amount: value, currency, status, date, note: note.trim() });
+    onClose();
+  };
+  return (
+    <div className="overlay" onClick={onClose}>
+      <div className="sheet" onClick={e => e.stopPropagation()}>
+        <h2>Add payment</h2>
+        <div className="field"><label>Program</label>
+          <select value={programId} onChange={e => setProgramId(e.target.value)}>
+            {programs.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+          </select></div>
+        <div className="two">
+          <div className="field"><label>Amount</label>
+            <input type="number" min="0" step="any" inputMode="decimal" placeholder="0"
+              value={amount} onChange={e => setAmount(e.target.value)} /></div>
+          <div className="field"><label>Currency</label>
+            <select value={currency} onChange={e => setCurrency(e.target.value)}>
+              {CURRENCIES.map(c => <option key={c.code} value={c.code}>{c.symbol} {c.code}</option>)}
+            </select></div>
+        </div>
+        <div className="two">
+          <div className="field"><label>Status</label>
+            <select value={status} onChange={e => setStatus(e.target.value)}>
+              <option value="Pending">Pending</option><option value="Paid">Paid</option>
+            </select></div>
+          <div className="field"><label>Date</label>
+            <input type="date" value={date} onChange={e => setDate(e.target.value)} /></div>
+        </div>
+        <div className="field"><label>Note (optional)</label>
+          <input type="text" placeholder="e.g. December commission" value={note} onChange={e => setNote(e.target.value)} /></div>
+        <div className="sheet-actions">
+          <button className="ghost-btn" onClick={onClose}>Cancel</button>
+          <button className="add-btn" onClick={submit}>Add payment</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- App ---------- */
+function App(){
+  const [view, setView] = useState("dashboard");
+  const [programs, setPrograms] = useLocalStorage("affiliate-programs-v1", SEED_PROGRAMS);
+  const [payments, setPayments] = useLocalStorage("affiliate-payments-v1", []);
+  const [goal, setGoal] = useLocalStorage("affiliate-goal-v1", 0);
+  const [goalInput, setGoalInput] = useState("");
+  const [showAdd, setShowAdd] = useState(false);
+
+  const pending = payments.filter(p => p.status === "Pending");
+  const sorted = [...payments].sort((a,b) => b.date.localeCompare(a.date));
+  const programById = id => programs.find(p => p.id === id);
+  const monthPaidJPY = payments.filter(p => {
+    const d = new Date(p.date + "T00:00:00"); const now = new Date();
+    return p.status === "Paid" && p.currency === "JPY" &&
+      d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+  }).reduce((s,p) => s + Number(p.amount), 0);
+
+  const addPayment = p => setPayments(prev => [p, ...prev]);
+  const markPaid = id => setPayments(prev => prev.map(p => p.id === id ? {...p, status:"Paid"} : p));
+  const deletePayment = id => { if (confirm("Delete this payment?")) setPayments(prev => prev.filter(p => p.id !== id)); };
+  const setProgramStatus = (id, status) => setPrograms(prev => prev.map(p => p.id === id ? {...p, status} : p));
+
+  return (
+    <div className="layout">
+      <Sidebar view={view} setView={setView} pendingCount={pending.length} />
+      <main className="main">
+        <div className="greeting">{greeting()}, Rana</div>
+        <div className="greeting-sub">
+          {payments.length === 0
+            ? <>Your affiliate programs are set up. <b>First earnings</b> will appear here.</>
+            : <>{pending.length} payment{pending.length === 1 ? "" : "s"} pending · <b>{fmt(monthPaidJPY,"JPY")} paid</b> this month.</>}
+        </div>
+
+        {view === "dashboard" && (
+          <div className="grid">
+            <BalanceCard payments={payments} programs={programs} />
+            <div className="card">
+              <div className="card-label">Monthly Goal</div>
+              <div className="cash-amount">{goal > 0 ? fmt(monthPaidJPY,"JPY") : "—"}</div>
+              <div className="row-sub">{goal > 0
+                ? "of " + fmt(goal,"JPY") + " goal · " + Math.min(100, Math.round(monthPaidJPY / goal * 100)) + "% reached"
+                : "Set a monthly goal in Settings."}</div>
+              <div style={{height:10,background:"var(--cream)",borderRadius:5,marginTop:18,overflow:"hidden"}}>
+                <div style={{height:"100%",width:(goal > 0 ? Math.min(100, monthPaidJPY / goal * 100) : 0) + "%",background:"var(--orange)",borderRadius:5}}></div>
+              </div>
+            </div>
+            <CashFlowCard payments={payments} />
+            <div className="card wide">
+              <div className="section-head">
+                <div className="card-label">Recent Payments</div>
+                <button className="add-btn" onClick={() => setShowAdd(true)}>+ Add payment</button>
+              </div>
+              {sorted.length === 0
+                ? <div className="empty-note">No payments yet. When Amazon, Klook, Airalo, Booking.com or Wise pays you, it will show here.</div>
+                : sorted.slice(0,5).map(p => <PaymentRow key={p.id} payment={p} program={programById(p.programId)} onMarkPaid={markPaid} />)}
+            </div>
+            <div className="card wide">
+              <div className="card-label" style={{marginBottom:8}}>Programs</div>
+              {programs.map(p => <ProgramRow key={p.id} program={p} payments={payments} />)}
+            </div>
+          </div>
+        )}
+
+        {view === "programs" && (
+          <div className="card">
+            <div className="card-label" style={{marginBottom:8}}>All Programs · tap status to update</div>
+            {programs.map(p => <ProgramRow key={p.id} program={p} payments={payments} onStatus={setProgramStatus} />)}
+          </div>
+        )}
+
+        {view === "payments" && (
+          <div className="card">
+            <div className="section-head">
+              <div className="card-label">All Payments</div>
+              <button className="add-btn" onClick={() => setShowAdd(true)}>+ Add payment</button>
+            </div>
+            {sorted.length === 0
+              ? <div className="empty-note">No payments logged yet.</div>
+              : sorted.map(p => <PaymentRow key={p.id} payment={p} program={programById(p.programId)} onMarkPaid={markPaid} onDelete={deletePayment} />)}
+          </div>
+        )}
+
+        {view === "reports" && (
+          <div className="grid">
+            <div className="card wide">
+              <div className="card-label" style={{marginBottom:8}}>Earnings by Program</div>
+              {programs.map(prog => {
+                const mine = payments.filter(p => p.programId === prog.id);
+                const byCurrency = CURRENCIES.map(c => ({
+                  ...c,
+                  paid: mine.filter(p => p.status === "Paid" && p.currency === c.code).reduce((s,p) => s + Number(p.amount), 0),
+                  pend: mine.filter(p => p.status === "Pending" && p.currency === c.code).reduce((s,p) => s + Number(p.amount), 0),
+                })).filter(c => c.paid > 0 || c.pend > 0);
+                return (
+                  <div className="row" key={prog.id}>
+                    <div className={"avatar " + prog.color}>{prog.short}</div>
+                    <div className="row-main"><div className="row-title">{prog.name}</div>
+                      <div className="row-sub">{mine.length} payment{mine.length === 1 ? "" : "s"}</div></div>
+                    <div className="row-amount">
+                      {byCurrency.length === 0 ? "¥0" : byCurrency.map(c => fmt(c.paid, c.code)).join(" · ")}
+                      <small>{byCurrency.some(c => c.pend > 0)
+                        ? byCurrency.filter(c => c.pend > 0).map(c => fmt(c.pend, c.code) + " pending").join(" · ")
+                        : "paid"}</small>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            <CashFlowCard payments={payments} />
+          </div>
+        )}
+
+        {view === "settings" && (
+          <div className="grid">
+            <div className="card">
+              <div className="card-label">Monthly Goal (JPY)</div>
+              <div className="field" style={{marginTop:16}}>
+                <input type="number" min="0" step="any" inputMode="decimal"
+                  placeholder={goal > 0 ? String(goal) : "e.g. 50000"}
+                  value={goalInput} onChange={e => setGoalInput(e.target.value)} />
+              </div>
+              <button className="add-btn" onClick={() => { setGoal(parseFloat(goalInput) || 0); setGoalInput(""); }}>Save goal</button>
+              {goal > 0 && <div className="empty-note">Current goal: {fmt(goal,"JPY")} per month.</div>}
+            </div>
+            <div className="card">
+              <div className="card-label">How sync works</div>
+              <div className="empty-note" style={{lineHeight:1.7}}>
+                CJ (Booking.com) and Impact (Airalo) are checked daily by Muse, and new
+                commissions are added to your dashboard. This GitHub version stores entries
+                in your browser (localStorage), so amounts you add here stay on this device.
+                Amazon and Klook earnings appear after their reports arrive.
+              </div>
+            </div>
+          </div>
+        )}
+      </main>
+
+      <button className="fab" onClick={() => setShowAdd(true)} aria-label="Add payment">+</button>
+      <BottomNav view={view} setView={setView} />
+      {showAdd && <AddPaymentSheet programs={programs} onClose={() => setShowAdd(false)} onAdd={addPayment} />}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+
+</script>
+</body>
+</html>
